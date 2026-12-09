@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/*
+ * Tokens tirados de reference/REGRAS.md
+ * - um fundo, um texto, um acento (azul Tríader)
+ * - fundos off-black / off-white, nunca puros
+ * - texto secundário = texto com ~60% de opacidade
+ * - bordas de 1px com 8% de opacidade
+ * - escala de espaçamento em base 4 (padrão do Tailwind)
+ */
+@theme {
+  --color-ink: #0a0c10;
+  --color-ink-2: #11141a;
+  --color-ink-3: #181c24;
+  --color-paper: #f7f6f2;
+  --color-paper-2: #edece6;
+  --color-snow: #f4f5f7;
+  --color-accent: oklch(0.62 0.21 256);
+  --color-accent-soft: oklch(0.72 0.15 256);
+  --color-ok: oklch(0.78 0.16 160);
+  --color-err: oklch(0.68 0.19 15);
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --radius-card: 16px;
+
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-snow);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: white;
+  }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 4vw, 56px);
+}
+
+@utility section-y {
+  padding-block: clamp(80px, 10vw, 144px);
+}
+
+/* rótulo mono em caixa alta (regra 3 de tipografia) */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* título grande, pesado e apertado (regra 1 de tipografia) */
+@utility display {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility hairline {
+  border-color: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+/*
+ * 03 Teletype — efeito de máquina de escrever com cursor piscando (CSS puro)
+ * Tokens de cor (sobrescreva para mudar o visual):
+ *   --ink    cor do texto (padrão: currentColor)
+ *   --ink-2  acento principal (cursor)   --ink-3  acento secundário
+ * --chars = número de caracteres digitados. Funciona com qualquer palavra:
+ *   <span class="fx-typewriter" style="--chars: 16">o negócio trava.</span>
+ */
+:root {
+  --ink: currentColor;
+  --ink-2: var(--color-accent);
+  --ink-3: var(--color-err);
+}
+
+.fx-typewriter {
+  --chars: 10;
+  display: inline-block;
+  vertical-align: bottom;
+  box-sizing: content-box; /* o cursor fica fora da largura dos caracteres */
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  width: calc(var(--chars) * 1ch);
+  border-right: 0.55ch solid var(--ink-2);
+  animation:
+    fx-type 3.6s steps(var(--chars)) infinite,
+    fx-caret 0.65s steps(1) infinite;
+}
+@keyframes fx-type {
+  0%, 8% { width: 0; }
+  55%, 100% { width: calc(var(--chars) * 1ch); }
+}
+@keyframes fx-caret {
+  50% { border-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-typewriter {
+    animation: none;
+    width: calc(var(--chars) * 1ch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+/* ---------- Botão de vidro líquido (components/ui.tsx → Button) ----------
+ * Fechado: círculo com o ícone. Hover / foco do teclado / data-open: abre com o texto.
+ * Volume: sombras internas da referência botao/liquid-glass (versão dark).
+ * Distorção: backdrop-filter com o filtro SVG #liquid-glass (Chrome/Edge);
+ * nos outros navegadores fica o vidro fosco (blur) da declaração anterior. */
+.glass-btn {
+  --h: 48px;
+  --icon: 20px;
+  --pad: calc((var(--h) - var(--icon)) / 2);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: var(--h);
+  min-width: var(--h);
+  padding: 0 var(--pad);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: padding 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease;
+}
+.glass-btn--sm { --h: 40px; --icon: 18px; font-size: 14px; }
+.glass-btn--lg { --h: 56px; --icon: 22px; font-size: 16px; }
+
+/* camada que distorce o que está atrás */
+.glass-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: url("#liquid-glass") saturate(1.5);
+}
+/* sombras internas/externas que dão o volume de vidro */
+.glass-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.08),
+    inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.09), inset -3px -3px 0.5px -3.5px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.6), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.6),
+    inset 0 0 6px 6px rgba(255, 255, 255, 0.12), inset 0 0 2px 2px rgba(255, 255, 255, 0.06), 0 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.glass-btn--accent { background: color-mix(in oklab, var(--color-accent) 62%, transparent); color: #fff; }
+.glass-btn--accent:hover { background: color-mix(in oklab, var(--color-accent) 78%, transparent); }
+.glass-btn--light { background: rgba(244, 245, 247, 0.82); color: var(--color-ink); }
+.glass-btn--light:hover { background: rgba(255, 255, 255, 0.92); }
+.glass-btn--ghost { background: rgba(255, 255, 255, 0.05); color: currentColor; }
+.glass-btn--ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.glass-btn--dark { background: rgba(10, 12, 16, 0.86); color: var(--color-snow); }
+.glass-btn--dark:hover { background: rgba(10, 12, 16, 0.95); }
+
+.glass-btn__icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  stroke-width: 1.8;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-btn__label {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-left: 0;
+  transition: grid-template-columns 0.5s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-btn__label > span {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.glass-btn:is(:hover, :focus-visible, [data-open]) {
+  padding-right: calc(var(--pad) + 6px);
+}
+.glass-btn:is(:hover, :focus-visible, [data-open]) .glass-btn__label {
+  grid-template-columns: 1fr;
+  margin-left: 10px;
+}
+.glass-btn:is(:hover, :focus-visible, [data-open]) .glass-btn__label > span {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+.glass-btn:hover { transform: scale(1.04); }
+
+/* telas de toque não têm hover: o botão já fica aberto */
+@media (hover: none) {
+  .glass-btn { padding-right: calc(var(--pad) + 6px); }
+  .glass-btn .glass-btn__label { grid-template-columns: 1fr; margin-left: 10px; }
+  .glass-btn .glass-btn__label > span { opacity: 1; }
+}
+}

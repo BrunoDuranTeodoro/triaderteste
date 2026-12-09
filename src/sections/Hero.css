@@ -1,0 +1,148 @@
+/*
+ * Hero da home — estrutura do prompt "Fluxora" adaptada à Tríader:
+ * mesmo layout, medidas e animação `rise`, trocando a paleta ember pelo azul da marca
+ * e o conteúdo por textos e números reais da Tríader.
+ */
+.hero {
+  --scale: 1;     /* tipografia de destaque + ritmo vertical */
+  --ui-scale: 1;  /* selo, botões, textos pequenos */
+
+  --ground: #0b1526;
+  --ground-deep: #0a0c10;
+  --ink-soft: rgba(255, 255, 255, 0.72);
+  --ink-faint: rgba(255, 255, 255, 0.5);
+  --hair: rgba(255, 255, 255, 0.14);
+  --hair-soft: rgba(255, 255, 255, 0.08);
+  --brand: oklch(0.56 0.22 262);
+  --brand-lit: oklch(0.72 0.15 238);
+  --glass: rgba(10, 22, 44, 0.42);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(24px, 4vw, 56px);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: calc(120px * var(--scale)) var(--gutter) calc(26px * var(--scale));
+  background: linear-gradient(165deg, var(--ground) 0%, var(--ground-deep) 70%);
+}
+
+/* ---------- mídia ---------- */
+.hero__media { position: absolute; inset: 0; z-index: -1; }
+
+/* Universo em canvas (components/Cosmos.tsx) — entra com um fade suave. */
+.hero__cosmos {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: cosmos-in 1.6s var(--ease-out) both;
+}
+@keyframes cosmos-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scrim assimétrico: lavagem forte à esquerda (sob o texto) e quase nada sobre a galáxia. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(96deg, rgba(6, 9, 16, 0.92) 0%, rgba(8, 12, 22, 0.7) 30%,
+      rgba(10, 14, 26, 0.18) 52%, rgba(10, 14, 26, 0) 68%),
+    linear-gradient(0deg, rgba(6, 8, 14, 0.82) 0%, rgba(6, 8, 14, 0.12) 28%, rgba(0, 0, 0, 0) 46%),
+    linear-gradient(180deg, rgba(6, 8, 14, 0.55) 0%, rgba(0, 0, 0, 0) 22%);
+}
+
+.hero__rules {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 30%;
+  pointer-events: none;
+}
+.hero__rules span { width: 1px; background: rgba(255, 255, 255, 0.055); }
+.hero__rules span:nth-child(2) { margin-left: 14px; }
+
+/* ---------- layout ---------- */
+.hero__inner {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 40px;
+}
+
+.hero__lead { max-width: 660px; }
+
+/* ---------- título ---------- */
+.hero__title {
+  font-family: var(--font-sans);
+  font-size: calc(clamp(2.7rem, 6.4vw, 6.1rem) * var(--scale));
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.45);
+}
+.hero__title em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--brand-lit);
+}
+
+.hero__sub {
+  margin-top: calc(22px * var(--scale));
+  max-width: calc(430px * var(--scale));
+  font-size: calc(16px * var(--ui-scale));
+  line-height: 1.58;
+  color: var(--ink-soft);
+}
+
+/* ---------- CTA ---------- */
+.hero__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(20px * var(--ui-scale));
+  margin-top: calc(28px * var(--scale));
+}
+
+/* ---------- entrada ---------- */
+.hero__title,
+.hero__sub,
+.hero__cta {
+  animation: rise 0.95s var(--ease-out) both;
+}
+.hero__title { animation-delay: 0.06s; }
+.hero__sub { animation-delay: 0.14s; }
+.hero__cta { animation-delay: 0.2s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- responsivo ---------- */
+@media (max-width: 860px) {
+  .hero { padding-top: 116px; }
+  .hero__rules { display: none; }
+}
+
+@media (max-width: 560px) {
+  .hero { --scale: 0.9; }
+  .hero__title { letter-spacing: -0.035em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cosmos { animation: none; }
+  .hero__title,
+  .hero__sub,
+  .hero__cta { animation: none; }
+}
