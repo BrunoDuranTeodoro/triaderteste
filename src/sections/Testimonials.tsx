@@ -1,43 +1,47 @@
 import { Eyebrow, Reveal } from "../components/ui";
 import { testimonials } from "../lib/content";
 
+/*
+ * Depoimentos como linhas, não cartões: à esquerda o trecho mais forte em letra grande
+ * (copiado palavra por palavra da fala), à direita o depoimento completo e quem disse.
+ */
 export function Testimonials({ limit, index = "05" }: { limit?: number; index?: string }) {
   return (
     <section className="bg-paper text-ink">
       <div className="container-x section-y !pt-8">
         <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <Eyebrow index={index}>Prova social</Eyebrow>
+            <Eyebrow index={index}>Depoimentos</Eyebrow>
             <h2 className="display mt-8 text-[clamp(36px,5vw,64px)]">O que falam da gente.</h2>
           </div>
           <p className="max-w-[38ch] text-[16px] leading-relaxed text-ink/60">
-            Mais de uma década construindo parcerias duradouras. Veja o que dizem quem confia na Tríader.
+            Mais de uma década construindo parcerias duradouras. Veja o que diz quem confia na Tríader.
           </p>
         </Reveal>
 
-        <div className="mt-16 grid gap-4 md:grid-cols-2">
-          {testimonials.slice(0, limit).map((t, i) => (
-            <Reveal key={t.name} delay={(i % 2) * 0.1}>
-              <figure className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-ink/8 bg-white/60 p-8 sm:p-10">
-                <span aria-hidden className="font-serif text-7xl leading-[0.6] text-accent">“</span>
-                <blockquote className="mt-6 text-[19px] leading-[1.55] tracking-[-0.01em] text-ink/80">{t.quote}</blockquote>
-                <figcaption className="mt-10 flex items-center gap-4 border-t border-ink/8 pt-6">
-                  <span className="grid size-11 place-items-center rounded-full bg-ink text-sm font-medium text-snow">
-                    {t.name
-                      .split(" ")
-                      .filter((_, idx, arr) => idx === 0 || idx === arr.length - 1)
-                      .map((p) => p[0])
-                      .join("")}
-                  </span>
-                  <span>
-                    <span className="block font-medium">{t.name}</span>
-                    <span className="eyebrow mt-1 block text-ink/45">{t.company}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
+        <ul className="mt-16 border-t border-ink/12">
+          {testimonials.slice(0, limit).map((t) => (
+            <li key={t.name} className="border-b border-ink/12">
+              <Reveal>
+                <figure className="grid gap-8 py-12 sm:py-14 lg:grid-cols-12 lg:gap-16">
+                  <p
+                    aria-hidden="true"
+                    className="pl-[0.42em] -indent-[0.42em] text-[clamp(28px,3.3vw,46px)] font-semibold leading-[1.1] tracking-[-0.035em] lg:col-span-7"
+                  >
+                    “{t.pull.replace(/\.$/, "")}”
+                  </p>
+                  <div className="lg:col-span-5 lg:pt-2">
+                    <blockquote className="max-w-[52ch] text-[16px] leading-relaxed text-ink/65">{t.quote}</blockquote>
+                    <figcaption className="mt-6 text-[15px]">
+                      <span className="block font-medium text-ink">{t.name}</span>
+                      <span className="mt-0.5 block text-ink/50">{t.role ? `${t.role}, ${t.company}` : t.company}</span>
+                    </figcaption>
+                  </div>
+                </figure>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

@@ -1,27 +1,53 @@
-import { MessageCircle } from "lucide-react";
-import { Button, Logo, Reveal, SmartLink } from "../components/ui";
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import { Logo, Reveal, SmartLink } from "../components/ui";
 import { EMAIL, PHONE, WHATSAPP, nav, services } from "../lib/content";
 
-/* CTA final, reaproveitado no fim das páginas */
+/* Os três caminhos de contato, do mais rápido ao mais completo */
+const channels = [
+  { label: "WhatsApp", value: PHONE, href: WHATSAPP, external: true },
+  { label: "E-mail", value: EMAIL, href: `mailto:${EMAIL}`, external: true },
+  { label: "Pelo site", value: "Formulário de contato", href: "/contato", external: false },
+];
+
+/*
+ * Convite final, no fim das páginas: os próprios contatos em letra grande.
+ * Cada linha é um link inteiro; ao passar o mouse o contato fica azul e a seta se move.
+ */
 export function CtaBlock() {
   return (
-    <section className="relative overflow-hidden border-t border-white/8">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-accent/20 blur-[140px]" />
-      <div className="container-x section-y relative text-center">
-        <Reveal>
-          <p className="eyebrow text-snow/50">Vamos conversar</p>
-          <h2 className="display mx-auto mt-8 max-w-[14ch] text-[clamp(44px,7vw,96px)]">Vamos resolver isso juntos?</h2>
-          <p className="mx-auto mt-6 max-w-[44ch] text-[17px] leading-relaxed text-snow/60">
+    <section className="relative border-t border-white/8">
+      <div className="container-x section-y">
+        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <h2 className="display max-w-[12ch] text-[clamp(44px,6.4vw,88px)]">Vamos resolver isso juntos?</h2>
+          <p className="max-w-[38ch] text-[16px] leading-relaxed text-snow/60">
             Fale com a Tríader e tenha um parceiro de tecnologia que realmente acompanha o seu negócio.
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Button href={WHATSAPP} target="_blank" rel="noreferrer">
-              Falar no WhatsApp
-            </Button>
-            <Button href="/contato" variant="ghost">
-              Outras formas de contato
-            </Button>
-          </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <ul className="mt-16 border-t border-white/10">
+            {channels.map((c) => {
+              const Icon = c.external ? ArrowUpRight : ArrowRight;
+              return (
+                <li key={c.label} className="border-b border-white/10">
+                  <SmartLink
+                    href={c.href}
+                    {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-7 outline-offset-4 sm:grid-cols-[180px_1fr_auto] sm:py-9"
+                  >
+                    <span className="col-span-2 text-[14px] text-snow/45 sm:col-span-1">{c.label}</span>
+                    <span className="min-w-0 break-words text-[clamp(22px,4.2vw,56px)] font-semibold leading-[1.05] tracking-[-0.04em] transition-colors duration-300 group-hover:text-accent-soft group-focus-visible:text-accent-soft">
+                      {c.value}
+                    </span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 text-snow/70 transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:size-14">
+                      <Icon className="size-5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </SmartLink>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-6 text-[14px] text-snow/45">Tempo médio de resposta abaixo de 30 minutos.</p>
         </Reveal>
       </div>
     </section>

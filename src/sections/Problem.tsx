@@ -1,15 +1,12 @@
 import type { CSSProperties } from "react";
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
 import { Eyebrow, Reveal } from "../components/ui";
 import { problems } from "../lib/content";
 
-/* Seção "O problema": texto limpo com efeito teletype + foto real */
+/*
+ * O problema: o título com a frase datilografada, a lista do que costuma dar errado
+ * e, no lugar de uma foto, a página de erro que o cliente da empresa vê quando o site cai.
+ */
 export function Problem() {
-  const photo = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: photo, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-
   const phrase = "o negócio trava.";
 
   return (
@@ -37,9 +34,8 @@ export function Problem() {
           <ul className="mt-10 border-t border-white/8">
             {problems.map((p, i) => (
               <li key={p.code} className="border-b border-white/8">
-                <Reveal delay={i * 0.05} className="flex items-center gap-6 py-4">
-                  <span className="font-mono text-[12px] text-snow/30">0{i + 1}</span>
-                  <span className="text-[15px] text-snow/75">{p.text}</span>
+                <Reveal delay={i * 0.05} className="py-4 text-[17px] text-snow/80">
+                  {p.text}
                 </Reveal>
               </li>
             ))}
@@ -47,23 +43,52 @@ export function Problem() {
         </div>
 
         <Reveal delay={0.1}>
-          <div ref={photo} className="relative aspect-[4/5] overflow-hidden rounded-[24px]">
-            <motion.img
-              src="/images/team-developer.jpg"
-              alt="Desenvolvedor da Tríader trabalhando em um sistema web"
-              loading="lazy"
-              style={{ y }}
-              className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover object-[70%_center]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-            <p className="absolute bottom-6 left-6 right-6 text-[15px] leading-snug text-snow/90">
-              A Tríader cuida da tecnologia
-              <br />
-              para você cuidar do negócio.
-            </p>
-          </div>
+          <figure>
+            <BrokenSite />
+            <figcaption className="mt-5 text-[15px] text-snow/55">É isso que o seu cliente vê quando o site cai.</figcaption>
+          </figure>
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/* Janela de navegador com a página de erro 503, desenhada em HTML (não é uma imagem) */
+function BrokenSite() {
+  return (
+    <div
+      role="img"
+      aria-label="Janela de navegador mostrando a página de erro 503, serviço indisponível"
+      className="overflow-hidden rounded-[18px] border border-white/10 bg-ink-3 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8)]"
+    >
+      <div aria-hidden="true">
+        {/* barra do navegador */}
+        <div className="flex items-center gap-4 border-b border-white/8 px-4 py-3">
+          <span className="flex gap-1.5">
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
+          </span>
+          <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white/[0.06] px-4 py-1.5 text-[13px] text-snow/50">
+            <span className="size-3 shrink-0 animate-spin rounded-full border-[1.5px] border-snow/25 border-t-snow/70 motion-reduce:animate-none" />
+            <span className="truncate">www.suaempresa.com.br</span>
+          </span>
+        </div>
+
+        {/* página de erro */}
+        <div className="grid place-items-center bg-[#fbfbf9] px-6 py-14 text-center sm:aspect-[4/3] sm:px-8 sm:py-0 text-[#1d1f23]">
+          <div>
+            <p className="text-[clamp(72px,10vw,132px)] font-semibold leading-none tracking-[-0.06em]">503</p>
+            <p className="mt-4 text-[clamp(18px,1.8vw,24px)] font-medium tracking-[-0.02em]">Serviço indisponível</p>
+            <p className="mx-auto mt-3 max-w-[34ch] text-[14px] leading-relaxed text-[#1d1f23]/55">
+              O servidor não consegue atender à sua solicitação no momento. Tente novamente mais tarde.
+            </p>
+            <span className="mt-8 inline-block rounded-md border border-[#1d1f23]/15 px-4 py-2 text-[13px] text-[#1d1f23]/60">
+              Tentar novamente
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

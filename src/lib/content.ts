@@ -225,10 +225,26 @@ export const problems = [
 ];
 
 export const differentials = [
-  { title: "Parceria de verdade", text: "Atendimento humano, direto e sem burocracia. Você fala com quem decide e executa." },
-  { title: "Foco em resultado", text: "Cada entrega é pensada para gerar impacto real no seu negócio, não só código bonito." },
-  { title: "Experiência prática", text: "Mais de 16 anos resolvendo desafios reais, de pequenos sites a sistemas complexos." },
-  { title: "Acompanhamento contínuo", text: "Não desaparecemos depois da entrega. Seguimos próximos para evoluir junto com você." },
+  {
+    title: "Parceria de verdade",
+    usual: "Você abre um chamado, cai num atendimento genérico e repete o problema para cada pessoa nova.",
+    text: "Atendimento humano, direto e sem burocracia. Você fala com quem decide e executa.",
+  },
+  {
+    title: "Foco em resultado",
+    usual: "O site é entregue bonito, mas ninguém confere se ele traz contatos ou vendas.",
+    text: "Cada entrega é pensada para gerar impacto real no seu negócio, não só código bonito.",
+  },
+  {
+    title: "Experiência prática",
+    usual: "Uma equipe que aprende no seu projeto e descobre os problemas junto com você.",
+    text: "Mais de 16 anos resolvendo desafios reais, de pequenos sites a sistemas complexos.",
+  },
+  {
+    title: "Acompanhamento contínuo",
+    usual: "Depois da entrega, a agência some e cada ajuste vira um orçamento novo.",
+    text: "Não desaparecemos depois da entrega. Seguimos próximos para evoluir junto com você.",
+  },
 ];
 
 export const clients = [
@@ -240,24 +256,29 @@ export const testimonials = [
   {
     quote:
       "Trabalhamos com a Tríader há mais de 5 anos e durante esse período tivemos uma ótima experiência com toda equipe e atendimento, desde a criação e manutenção do site até os e-mails corporativos. Só posso agradecer por todo cuidado e profissionalismo dedicado à minha empresa.",
+    pull: "Trabalhamos com a Tríader há mais de 5 anos",
     name: "Luis Galli",
     company: "Direct Light",
   },
   {
     quote:
       "Procurava por uma empresa de web design para o site da minha empresa de eventos em Berlim. Foram pacientes, criativos e conseguiram um afinamento perfeito entre empresa e cliente. Meu site agora é muito elogiado. Recomendo o trabalho da Tríader sem hesitar.",
+    pull: "Meu site agora é muito elogiado.",
     name: "Mariestela Pimentel Alves",
     company: "Areas Berlin",
   },
   {
     quote:
       "A Tríader é essencial para os projetos desenvolvidos pela Like Leads. Criatividade, profissionalismo e entregas rápidas e bem feitas. Estamos muito felizes em tê-los como parceiros.",
+    pull: "A Tríader é essencial para os projetos desenvolvidos pela Like Leads.",
     name: "Fábio Ventura",
-    company: "Diretor Executivo · Like Leads",
+    role: "Diretor executivo",
+    company: "Like Leads",
   },
   {
     quote:
       "A Tríader me deu a solução perfeita, funcional, rápida e objetiva. Sem contar com o suporte, presente a todo momento. Atendeu todas e mais algumas das minhas expectativas.",
+    pull: "Atendeu todas e mais algumas das minhas expectativas.",
     name: "Rodrigo Viana",
     company: "Blog do Rodrigo Viana",
   },

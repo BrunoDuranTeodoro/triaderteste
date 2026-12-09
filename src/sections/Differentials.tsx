@@ -1,42 +1,58 @@
 import { Eyebrow, Reveal } from "../components/ui";
 import { differentials } from "../lib/content";
 
+/*
+ * Diferenciais como comparação: para cada um, como costuma ser no mercado (apagado)
+ * e como a Tríader faz (na coluna destacada em azul).
+ * No celular cada linha vira um bloco com os dois textos rotulados.
+ */
 export function Differentials({ index = "03" }: { index?: string }) {
+  const last = differentials.length - 1;
   return (
     <section className="section-y relative border-t border-white/8">
-      <div className="container-x grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-        <Reveal className="lg:sticky lg:top-32 lg:self-start">
-          <Eyebrow index={index}>Diferenciais</Eyebrow>
-          <h2 className="display mt-8 text-[clamp(36px,5vw,64px)]">Mais do que desenvolver, a gente resolve.</h2>
-          <p className="mt-6 max-w-[42ch] text-[16px] leading-relaxed text-snow/60">
-            Trabalhamos lado a lado com você, do primeiro contato à manutenção contínua. Sem promessas vazias, só
-            execução.
-          </p>
-          <div className="mt-12 flex items-end gap-4">
-            <span className="display bg-gradient-to-b from-snow to-snow/30 bg-clip-text text-[clamp(88px,12vw,160px)] text-transparent">
-              16
-            </span>
-            <span className="eyebrow mb-5 leading-relaxed text-snow/50">
-              anos de
-              <br />
-              experiência prática
-            </span>
+      <div className="container-x">
+        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div>
+            <Eyebrow index={index}>Diferenciais</Eyebrow>
+            <h2 className="display mt-8 max-w-[14ch] text-[clamp(36px,5vw,64px)]">Mais do que desenvolver, a gente resolve.</h2>
           </div>
+          <p className="max-w-[40ch] text-[16px] leading-relaxed text-snow/60">
+            Trabalhamos lado a lado com você, do primeiro contato à manutenção contínua. Sem promessas vazias, só execução.
+          </p>
         </Reveal>
 
-        <ol className="border-t border-white/8">
-          {differentials.map((d, i) => (
-            <li key={d.title} className="border-b border-white/8">
-              <Reveal delay={i * 0.05} className="group grid grid-cols-[48px_1fr] gap-4 py-10 sm:grid-cols-[80px_1fr]">
-                <span className="font-mono text-sm text-snow/30 transition-colors group-hover:text-accent">0{i + 1}</span>
-                <div>
-                  <h3 className="text-[24px] font-medium tracking-[-0.03em]">{d.title}</h3>
-                  <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-snow/55">{d.text}</p>
+        <Reveal delay={0.08} className="mt-16">
+          {/* cabeçalho das colunas (só no desktop; no celular cada texto tem o próprio rótulo) */}
+          <div aria-hidden="true" className="hidden grid-cols-[3fr_4fr_5fr] items-end lg:grid">
+            <span />
+            <span className="px-8 pb-5 text-[14px] text-snow/40">Como costuma ser</span>
+            <span className="rounded-t-[20px] bg-accent/[0.08] px-8 pb-5 pt-6 text-[14px] font-medium text-accent-soft">
+              Com a Tríader
+            </span>
+          </div>
+
+          <ul className="border-t border-white/8">
+            {differentials.map((d, i) => (
+              <li key={d.title} className="grid border-b border-white/8 lg:grid-cols-[3fr_4fr_5fr]">
+                <h3 className="pt-8 text-[22px] font-medium leading-tight tracking-[-0.03em] lg:py-9 lg:pr-8">{d.title}</h3>
+
+                <div className="pt-5 lg:px-8 lg:py-9">
+                  <p className="text-[13px] text-snow/35 lg:sr-only">Como costuma ser</p>
+                  <p className="mt-1 max-w-[42ch] text-[15px] leading-relaxed text-snow/40 lg:mt-0">{d.usual}</p>
                 </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+
+                <div
+                  className={`my-5 rounded-[16px] bg-accent/[0.08] p-5 lg:my-0 lg:rounded-none lg:px-8 lg:py-9 ${
+                    i === last ? "lg:rounded-b-[20px]" : ""
+                  }`}
+                >
+                  <p className="text-[13px] font-medium text-accent-soft lg:sr-only">Com a Tríader</p>
+                  <p className="mt-1 max-w-[46ch] text-[16px] leading-relaxed text-snow lg:mt-0">{d.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

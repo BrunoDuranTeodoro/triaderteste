@@ -1,12 +1,62 @@
-import { Link } from "react-router";
-import { ArrowRight, Code2, LayoutTemplate, ShieldCheck } from "lucide-react";
-import { Eyebrow, Reveal } from "../components/ui";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Button, Eyebrow, Reveal } from "../components/ui";
 import { services } from "../lib/content";
 
-export const serviceIcons = { wordpress: ShieldCheck, sites: LayoutTemplate, sistemas: Code2 };
+/* Clientes reais mostrados no painel de cada frente (nomes do portfólio em content.ts) */
+const featured: Record<string, string[]> = {
+  wordpress: ["Safest", "Tracking Trade", "Tríplos Tecnologia", "Betim Futebol"],
+  sites: ["Abra Cadabra", "Luminem", "GTPlan", "CCS Advocacia Digital"],
+  sistemas: ["ERPós", "EUF — IFSC/USP", "Prefeitura de São Carlos", "SGE — Cultura Inglesa"],
+};
 
-/* Três frentes em cards limpos: ícone, título, texto, itens e link */
+type Svc = (typeof services)[number];
+
+/* Painel do serviço escolhido: a promessa, clientes reais e o caminho para a página */
+function Panel({ s, id }: { s: Svc; id: string }) {
+  const projects = s.portfolio.items.filter((p) => featured[s.id]?.includes(p.name));
+  return (
+    <div id={id} role="tabpanel" aria-labelledby={`svc-tab-${s.id}`} className="flex h-full flex-col">
+      <h3 className="text-[clamp(26px,2.6vw,34px)] font-semibold leading-[1.1] tracking-[-0.03em]">{s.title}</h3>
+      <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-snow/60">{s.text}</p>
+
+      <p className="mt-10 text-[14px] text-snow/45">{s.portfolio.title}</p>
+      <ul className="mt-4 grid grid-cols-1 gap-x-8 border-t border-white/8 sm:grid-cols-2">
+        {projects.map((p) => (
+          <li key={p.name} className="border-b border-white/8 py-4">
+            <p className="text-[16px] font-medium text-snow">{p.name}</p>
+            <p className="mt-1 text-[13px] text-snow/45">{p.category}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto pt-10">
+        <Button href={`/servicos/${s.slug}`} open>
+          Conhecer o serviço
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/*
+ * Índice das três frentes: os nomes dos serviços em tipografia grande, um embaixo do outro.
+ * Passar o mouse, focar ou tocar em um nome mostra ao lado (no celular, logo abaixo)
+ * o que ele resolve e para quem já fazemos. A barra azul acompanha o serviço escolhido.
+ */
 export function Services() {
+  const [active, setActive] = useState(services[0].id);
+  const reduce = useReducedMotion();
+  const current = services.find((s) => s.id === active) ?? services[0];
+  const fade = reduce
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 1 }, transition: { duration: 0 } }
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -8 },
+        transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const },
+      };
+
   return (
     <section id="servicos" className="section-y relative scroll-mt-20 border-t border-white/8">
       <div className="container-x">
@@ -20,39 +70,66 @@ export function Services() {
           </p>
         </Reveal>
 
-        <div className="mt-16 grid gap-4 lg:grid-cols-3">
-          {services.map((s, i) => {
-            const Icon = serviceIcons[s.id];
-            return (
-              <Reveal key={s.id} delay={i * 0.08} className="h-full">
-                <Link
-                  to={`/servicos/${s.slug}`}
-                  className="group flex h-full flex-col rounded-[var(--radius-card)] border border-white/8 bg-ink-2 p-8 transition-colors duration-300 hover:border-white/20"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-xl border border-white/10 text-snow/70 transition-colors group-hover:border-accent/60 group-hover:text-accent">
-                      <Icon className="size-5" />
+        <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div role="tablist" aria-label="Serviços da Tríader" className="border-b border-white/8 lg:col-span-7">
+            {services.map((s) => {
+              const on = s.id === active;
+              return (
+                <div key={s.id}>
+                  <button
+                    id={`svc-tab-${s.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    aria-controls="svc-panel svc-panel-mobile"
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setActive(s.id)}
+                    onFocus={() => setActive(s.id)}
+                    onClick={() => setActive(s.id)}
+                    className="relative block w-full border-t border-white/8 py-7 pl-6 text-left outline-offset-4 sm:py-9 sm:pl-8"
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="svc-bar"
+                        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 38 }}
+                        className="absolute inset-y-0 left-0 w-[3px] bg-accent"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={`block text-[clamp(32px,4.4vw,60px)] font-semibold leading-[1.02] tracking-[-0.045em] transition-colors duration-300 ${
+                        on ? "text-snow" : "text-snow/25 hover:text-snow/55"
+                      }`}
+                    >
+                      {s.tag}
                     </span>
-                    <span className="font-mono text-xs text-snow/30">0{i + 1}</span>
-                  </div>
-                  <p className="eyebrow mt-10 text-snow/45">{s.tag}</p>
-                  <h3 className="mt-3 text-[28px] font-medium leading-tight tracking-[-0.03em]">{s.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-snow/55">{s.text}</p>
-                  <ul className="mt-8 flex-1 border-t border-white/8">
-                    {s.bullets.map((b) => (
-                      <li key={b} className="border-b border-white/8 py-3 text-[14px] text-snow/70">
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="mt-8 inline-flex items-center gap-2 text-[15px] font-medium text-snow">
-                    Conhecer
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </Reveal>
-            );
-          })}
+                    <span
+                      className={`mt-3 block text-[15px] transition-colors duration-300 ${on ? "text-snow/60" : "text-snow/30"}`}
+                    >
+                      {s.menu}
+                    </span>
+                  </button>
+
+                  {/* celular / tablet: o painel abre logo abaixo do serviço tocado */}
+                  {on && (
+                    <div className="pb-10 pl-6 sm:pl-8 lg:hidden">
+                      <Panel s={s} id="svc-panel-mobile" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* desktop: painel fixo ao lado da lista */}
+          <div className="hidden lg:col-span-5 lg:block">
+            <div className="sticky top-28 min-h-[520px] rounded-[24px] border border-white/8 bg-ink-2 p-10">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={current.id} className="h-full min-h-[440px]" {...fade}>
+                  <Panel s={current} id="svc-panel" />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </section>
